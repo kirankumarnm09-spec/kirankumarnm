@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>College Expo Details</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f2f2f2;
+    padding:20px;
+}
+
+.container{
+    width:80%;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+
+img{
+    max-width:400px;
+    margin-top:20px;
+    display:block;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    margin-top:10px;
+}
+
+button{
+    padding:10px 20px;
+    margin-top:10px;
+    background:#007BFF;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Update College Details</h2>
+
+<h3>Upload Photo</h3>
+<input type="file" id="imageInput" accept="image/*">
+
+<img id="preview">
+
+<h3>Enter Details</h3>
+
+<textarea id="textInput" placeholder="Write your details here..."></textarea>
+
+<button onclick="showData()">Update</button>
+
+<hr>
+
+<h2>Preview</h2>
+
+<img id="displayImage">
+
+<p id="displayText"></p>
+
+<h3>Saved Entries</h3>
+<div id="history"></div>
+
+</div>
+
+<script>
+const imageInput=document.getElementById("imageInput");
+const preview=document.getElementById("preview");
+const displayImage=document.getElementById("displayImage");
+const textInput=document.getElementById("textInput");
+const displayText=document.getElementById("displayText");
+const historyContainer=document.getElementById("history");
+
+function getEntries(){
+return JSON.parse(localStorage.getItem("collegeEntries") || "[]");
+}
+
+function saveEntries(entries){
+localStorage.setItem("collegeEntries", JSON.stringify(entries));
+}
+
+function renderEntries(){
+const entries=getEntries();
+
+historyContainer.innerHTML="";
+
+if(entries.length===0){
+historyContainer.innerHTML="<p>No saved entries yet.</p>";
+return;
+}
+
+entries.forEach((entry,index)=>{
+const card=document.createElement("div");
+card.style.marginTop="15px";
+card.style.padding="10px";
+card.style.border="1px solid #ddd";
+card.style.borderRadius="8px";
+
+if(entry.image){
+const img=document.createElement("img");
+img.src=entry.image;
+img.style.maxWidth="200px";
+img.style.marginBottom="10px";
+img.style.display="block";
+card.appendChild(img);
+}
+
+const p=document.createElement("p");
+p.textContent=entry.text || "No text entered";
+card.appendChild(p);
+
+const small=document.createElement("small");
+small.textContent=`Entry ${index + 1}`;
+small.style.color="#666";
+card.appendChild(small);
+
+historyContainer.appendChild(card);
+});
+}
+
+imageInput.onchange=function(){
+
+const file=this.files[0];
+
+if(file){
+
+const reader=new FileReader();
+
+reader.onload=function(e){
+preview.src=e.target.result;
+}
+
+reader.readAsDataURL(file);
+}
+}
+
+function loadDetails(){
+const savedEntries=getEntries();
+const legacyText=localStorage.getItem("collegeDetailsText") || "";
+const legacyImage=localStorage.getItem("collegeDetailsImage") || "";
+
+if(savedEntries.length===0 && (legacyText || legacyImage)){
+const migrated=[{text:legacyText,image:legacyImage}];
+saveEntries(migrated);
+}
+
+const entries=getEntries();
+
+if(entries.length>0){
+const latest=entries[entries.length-1];
+
+if(latest.text){
+textInput.value=latest.text;
+displayText.textContent=latest.text;
+}
+
+if(latest.image){
+preview.src=latest.image;
+displayImage.src=latest.image;
+}
+}
+
+renderEntries();
+}
+
+function showData(){
+const text=textInput.value;
+const image=preview.src || "";
+const entries=getEntries();
+
+entries.push({text:image ? text : text, image});
+saveEntries(entries);
+
+displayImage.src=image;
+displayText.textContent=text;
+renderEntries();
+}
+
+window.onload=loadDetails;
+</script>
+
+</body>
+</html>

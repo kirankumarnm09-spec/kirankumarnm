@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Expo Login</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body {
+  background: #f0f2f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.login-box{
+width:350px;
+background:#fff;
+padding:30px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+color:#007BFF;
+}
+
+input,select,button{
+width:100%;
+padding:10px;
+margin:10px 0;
+font-size:16px;
+}
+
+button{
+background:#007BFF;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.register{
+text-align:center;
+margin-top:15px;
+}
+
+.register a{
+text-decoration:none;
+color:#007BFF;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+<h2>College Expo Login</h2>
+
+<form onsubmit="return loginUser()">
+
+<input type="text" id="username" placeholder="Username or USN" required>
+
+<input type="password" id="password" placeholder="Password" required>
+
+<select id="college" required>
+<option value="">Select College</option>
+<option>BGS Institute of Technology (BGSIT)</option>
+<option>BMS College of Engineering (BMSCE)</option>
+<option>RV College of Engineering</option>
+</select>
+
+<button type="submit">Login</button>
+
+</form>
+
+<div class="register">
+New User?
+<a href="register.html">Create Account</a>
+</div>
+
+</div>
+
+<script>
+
+function loginUser(){
+
+let username=document.getElementById("username").value;
+let password=document.getElementById("password").value;
+let college=document.getElementById("college").value;
+
+let savedData=JSON.parse(localStorage.getItem("userData") || "{}");
+let savedUser=savedData.username;
+let savedPass=savedData.password;
+let savedCollege=savedData.college;
+
+if(username===savedUser && password===savedPass && college===savedCollege){
+
+window.location.href="details.html";
+
+}else{
+
+alert("Invalid Username or Password");
+
+}
+
+return false;
+
+}
+
+</script>
+
+</body>
+</html>
